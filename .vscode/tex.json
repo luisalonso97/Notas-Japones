@@ -1,6 +1,6 @@
 {
   "kanjicard (4 args + 1 example)": {
-    "prefix": "kanjicard",
+    "prefix": "kjc",
     "description": "kanjicard env",
     "body": [
       "\\\\begin{kanjicard}{${1:}}{${2:}}{${3:}}",
