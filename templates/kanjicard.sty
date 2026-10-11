@@ -29,6 +29,22 @@
   #1 & #2 & #3\\
 }
 
+% Build the complete ASCII URL before hyperref reads its argument.
+\NewDocumentCommand{\KanjicardLink}{m}{%
+  \directlua{
+    local kanji = "\luaescapestring{#1}"
+    local percent = string.char(37)
+    local url_percent = string.char(92) .. percent
+    local hex = percent .. "02X"
+    local encoded = kanji:gsub(".", function(char)
+      return url_percent .. string.format(hex, string.byte(char))
+    end)
+    token.set_macro("kanjicardurl",
+      "https://jisho.org/search/" .. encoded .. url_percent .. "20" .. url_percent .. "23kanji")
+  }%
+  \expandafter\href\expandafter{\kanjicardurl}{\fontsize{52}{56}\selectfont #1}%
+}
+
 \NewDocumentEnvironment{kanjicard}{ m m m +b }
 % #1 = Kanji, #2 = kunyomi, #3 = onyomi, body = examples (rows via \KExample)
 {%
@@ -43,7 +59,7 @@
   \noindent
   \begin{minipage}[t]{0.23\linewidth}
     \centering
-    \href{https://jisho.org/search/#1\%20\%23kanji}{\fontsize{52}{56}\selectfont #1}
+    \KanjicardLink{#1}
   \end{minipage}\hfill
   \begin{minipage}[t]{0.73\linewidth}
     \begin{tcolorbox}[
